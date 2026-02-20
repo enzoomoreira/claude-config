@@ -18,6 +18,10 @@
 !commands/
 !commands/*.md
 
+# Hooks (automation scripts)
+!hooks/
+!hooks/*.py
+
 # Project memory (persistent learnings)
 !projects/
 !projects/*/
