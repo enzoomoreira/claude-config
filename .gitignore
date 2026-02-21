@@ -9,10 +9,10 @@
 !MEMORY.md
 !settings.json
 
-# Skills (knowledge base)
+# Skills (knowledge base + supporting files)
 !skills/
 !skills/*/
-!skills/**/SKILL.md
+!skills/**/*.md
 
 # Commands (slash commands)
 !commands/

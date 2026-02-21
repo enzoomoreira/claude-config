@@ -190,6 +190,7 @@ NAO documente proativamente em toda mudanca. Criterios:
 - Mudancas grandes -> `/changelog` -> `/docs sync`
 - Verificar doc especifico -> `/docs check <file>`
 - Review completo -> `/review-changes` -> `/review-refine`
+- QA manual -> `/qa` (completo) ou `/qa <componente>` (focado)
 - Novo projeto -> `/project-setup` para gerar CLAUDE.md do projeto
 
 ## Skills Disponiveis
@@ -201,5 +202,6 @@ Skills sao carregadas automaticamente quando o contexto e relevante:
 - **code-review**: Metodologia completa de code review
 - **review-validation**: Validacao de findings com research (context7, docs oficiais)
 - **documentation**: Sincronizacao e verificacao de docs contra codigo
+- **manual-testing**: Metodologia de QA manual (testes, debug scripts, BACKLOG.md)
 - **project-setup**: Estrutura e conteudo do CLAUDE.md por projeto (invocar com /project-setup)
 - **other-languages**: Convencoes para Go e Vue 3
