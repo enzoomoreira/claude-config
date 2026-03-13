@@ -16,19 +16,13 @@ Emojis sao proibidos em qualquer codigo, comentario ou output de arquivo. Motivo
 
 ### NUNCA manter dead code ou backwards compatibility desnecessaria
 
-Esta e uma regra CRITICA. Ao implementar features, refatorar ou modificar codigo:
+Regra CRITICA. Ao modificar codigo:
 
-1. **Remova TUDO que nao sera mais usado** - variaveis, funcoes, classes, imports, arquivos inteiros
-2. **NAO renomeie para `_var` ou `_funcao_antiga`** - delete completamente
-3. **NAO adicione comentarios `# deprecated` ou `# TODO: remover`** - remova agora
-4. **NAO mantenha re-exports "por compatibilidade"** - se mudou, mudou
-5. **NAO crie wrappers ou shims para codigo antigo** - atualize os call sites diretamente
-6. **NAO deixe parametros nao utilizados** - remova da assinatura
-7. **NAO mantenha branches condicionais para logica removida** - delete o branch inteiro
+1. **Remova tudo que nao sera mais usado** - variaveis, funcoes, classes, imports, arquivos inteiros
+2. **Nada de transicoes suaves** - sem renomear para `_var`, sem comentarios `# deprecated`, sem wrappers/shims/re-exports por compatibilidade
+3. **Atualize call sites diretamente** - se mudou, mudou
 
-**Regra de ouro:** Se uma linha de codigo nao sera executada apos a mudanca, ela NAO deve existir no commit final.
-
-**Excecao UNICA:** Se o usuario EXPLICITAMENTE pedir para manter compatibilidade, ai sim. Caso contrario, assuma que deve limpar tudo.
+**Regra de ouro:** Se nao sera executado apos a mudanca, nao deve existir no commit final. Excecao unica: usuario pedir explicitamente.
 
 ### Documentacao de Codigo
 
@@ -42,17 +36,7 @@ Quando nao tiver certeza da abordagem ideal para um problema:
 3. Consultar tutoriais e documentacoes oficiais
 4. Verificar implementacoes em repositorios open source conhecidos
 
-#### Plugin Context7
-
-O Context7 fornece documentacoes otimizadas para LLMs de diversas bibliotecas. Use livremente:
-
-```
-# Encontrar ID de uma biblioteca
-resolve-library-id(libraryName="fastapi", query="como criar rotas")
-
-# Buscar documentacao especifica
-query-docs(libraryId="/tiangolo/fastapi", query="middleware authentication")
-```
+Usar o plugin **Context7** (`resolve-library-id` -> `query-docs`) para consultar documentacoes atualizadas de bibliotecas.
 
 ## Python e UV
 
@@ -154,15 +138,23 @@ projeto/
 
 ## Testes
 
-**NAO usar pytest ou frameworks de teste automatizado.**
+Existem dois contextos de teste com regras diferentes:
 
-O usuario testa manualmente com scripts ad-hoc. Portanto:
-- NAO rodar `pytest`, `uv run pytest`, `uvx pytest` ou similares
-- NAO criar arquivos `test_*.py` ou `*_test.py`
-- NAO criar pasta `tests/`
+### Verificacao ad-hoc (padrao do dia a dia)
+
+Apos implementacoes, fixes ou quando pedido para verificar algo:
+- Criar scripts simples em `scripts/` ou rodar comandos interativos
+- NAO usar pytest, NAO criar arquivos `test_*.py`
 - NAO sugerir "vamos adicionar testes" apos implementar algo
 
-Se precisar verificar que o codigo funciona, criar um script simples em `scripts/` ou rodar comandos interativos.
+### Suite formal (`/create-tests`)
+
+Quando o usuario invocar `/create-tests` explicitamente:
+- Usar pytest com a metodologia da skill `test-methodology`
+- Criar/manter arquivos em `tests/` seguindo convencoes da skill
+- Rodar com `uv run pytest tests/ -v`
+
+**Regra**: Nunca iniciar testes formais por conta propria. Apenas quando invocado via `/create-tests`.
 
 ## Documentacao de Projeto
 
@@ -189,19 +181,10 @@ NAO documente proativamente em toda mudanca. Criterios:
 
 - Mudancas grandes -> `/changelog` -> `/docs sync`
 - Verificar doc especifico -> `/docs check <file>`
-- Review completo -> `/review-changes` -> `/review-refine`
+- Review completo -> `/review` -> `/review refine`
 - QA manual -> `/qa` (completo) ou `/qa <componente>` (focado)
 - Novo projeto -> `/project-setup` para gerar CLAUDE.md do projeto
 
-## Skills Disponiveis
+## Skills
 
-Skills sao carregadas automaticamente quando o contexto e relevante:
-
-- **python-conventions**: Code style, naming, docstrings, type hints, Ruff config
-- **commit-standards**: Padroes de commit (Conventional Commits)
-- **code-review**: Metodologia completa de code review
-- **review-validation**: Validacao de findings com research (context7, docs oficiais)
-- **documentation**: Sincronizacao e verificacao de docs contra codigo
-- **manual-testing**: Metodologia de QA manual (testes, debug scripts, BACKLOG.md)
-- **project-setup**: Estrutura e conteudo do CLAUDE.md por projeto (invocar com /project-setup)
-- **other-languages**: Convencoes para Go e Vue 3
+Skills em `.claude/skills/` sao carregadas automaticamente por contexto. Consultar os arquivos `SKILL.md` de cada uma quando necessario.
