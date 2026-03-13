@@ -6,7 +6,6 @@
 
 # Main config files
 !CLAUDE.md
-!MEMORY.md
 !settings.json
 
 # Skills (knowledge base + supporting files)
