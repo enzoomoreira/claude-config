@@ -20,6 +20,7 @@
 # Hooks (automation scripts)
 !hooks/
 !hooks/*.py
+!hooks/*.sh
 
 # Project memory (persistent learnings)
 !projects/

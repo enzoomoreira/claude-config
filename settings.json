@@ -73,7 +73,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "uv run python C:/Users/Enzo/.claude/hooks/status_line.py"
+    "command": "bash C:/Users/Enzo/.claude/hooks/status_line.sh"
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
@@ -81,5 +81,6 @@
   },
   "language": "portuguese",
   "promptSuggestionEnabled": false,
-  "autoUpdatesChannel": "latest"
+  "autoUpdatesChannel": "latest",
+  "effortLevel": "high"
 }
