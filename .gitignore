@@ -22,11 +22,5 @@
 !hooks/*.py
 !hooks/*.sh
 
-# Project memory (persistent learnings)
-!projects/
-!projects/*/
-!projects/*/memory/
-!projects/*/memory/*.md
-
 # Never track (even if whitelist changes)
 .credentials.json
