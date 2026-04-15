@@ -16,7 +16,7 @@ Load these skills:
 - Empty -> audit all uncommitted changes (modified + staged + untracked)
 - `frontend` -> restrict to frontend paths (typically `frontend/`)
 - `backend` -> restrict to backend paths (typically `src/`, plus scripts / tests when relevant)
-- Any other value -> treat as a path / folder filter (e.g. `src/argos/rag/`, `frontend/src/features/chat/`)
+- Any other value -> treat as a path / folder filter (e.g. `src/<module>/`, `frontend/src/features/<feature>/`)
 
 If a scope is given and it does not match any uncommitted change, say so and stop. Do not invent findings.
 

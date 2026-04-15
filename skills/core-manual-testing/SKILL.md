@@ -44,7 +44,7 @@ For each interface, plan tests across these categories:
 
 | Category | What to test | Example |
 |---|---|---|
-| **Happy path** | Normal usage | `argos db init` creates database |
+| **Happy path** | Normal usage | `<cli> db init` creates the database |
 | **Idempotency** | Same operation twice | `db init` twice does not destroy data |
 | **Edge cases** | Empty input, boundaries, special chars | `sync --company ""`, very long names |
 | **Error handling** | Invalid input, missing deps, API failures | Nonexistent company, broken API URL |

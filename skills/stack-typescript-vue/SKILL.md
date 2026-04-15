@@ -24,14 +24,14 @@ Load me when the scope includes `*.ts`, `*.vue`, or `*.tsx` files.
 
 ### Runner and environment
 
-- Package manager: **bun** (this user's preference). Use `bun run <script>`, `bunx <tool>`.
+- Package manager: **bun**. Use `bun run <script>`, `bunx <tool>`.
 - Do NOT use `npm`, `npx`, `yarn`, `pnpm`.
 - Running one-off TS: `bunx tsx <file>` or `bun run <file>`.
 
 ### Tests
 
 - Runner: `bun run test` (vitest under the hood). Project scripts typically expose `test`, `test:watch`, `test:run`.
-- File layout: tests under `frontend/tests/` (or `tests/`), named `*.test.ts` / `*.spec.ts`.
+- File layout: tests typically under `tests/` next to the Vue app (or `frontend/tests/` in a monorepo where frontend is a subpackage). Files named `*.test.ts` / `*.spec.ts`.
 - DOM tests: add `// @vitest-environment happy-dom` at the top of the file.
 - Assertion API: `expect(x).toBe(y)`, `expect(fn).toThrow()`, `expect.objectContaining(...)`.
 - Mocks / spies: `vi.mock('module', ...)`, `vi.fn()`, `vi.spyOn(obj, 'method')`. Call `vi.resetAllMocks()` / `vi.clearAllMocks()` in `beforeEach`.
@@ -76,12 +76,12 @@ Execute: bun add <package>    (ou bun add -d <package> se for devDependency)
 
 | Element | Convention | Example |
 |---|---|---|
-| Components | `PascalCase.vue` | `UserProfile.vue`, `ChatMessage.vue` |
-| Composables | `camelCase` with `use` prefix | `useAuth.ts`, `useStream.ts` |
-| Stores (Pinia) | `camelCase` with `use` prefix + `Store` | `useChatStore`, `useAnalysisStore` |
-| Types / interfaces | `PascalCase` | `type Source`, `interface Message` |
+| Components | `PascalCase.vue` | `UserProfile.vue`, `NavBar.vue` |
+| Composables | `camelCase` with `use` prefix | `useAuth.ts`, `useDebounce.ts` |
+| Stores (Pinia) | `camelCase` with `use` prefix + `Store` | `useUserStore`, `useCartStore` |
+| Types / interfaces | `PascalCase` | `type User`, `interface Product` |
 | Constants | `UPPER_SNAKE_CASE` or `camelCase` for config objects | `MAX_RETRIES`, `defaultConfig` |
-| Files (utils / features) | `camelCase` or `kebab-case` | `citation-utils.ts`, `tool-config.ts` |
+| Files (utils / features) | `camelCase` or `kebab-case` | `date-utils.ts`, `api-client.ts` |
 | Props / events | `camelCase` in script, `kebab-case` in template | `modelValue`, `@update:model-value` |
 
 ## Vue 3 component style
@@ -176,14 +176,14 @@ export function useInterval(fn: () => void, ms: number) {
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
-export const useChatStore = defineStore('chat', () => {
-  const messages = ref<Message[]>([])
-  const isStreaming = ref(false)
-  const messageCount = computed(() => messages.value.length)
+export const useCartStore = defineStore('cart', () => {
+  const items = ref<CartItem[]>([])
+  const isCheckingOut = ref(false)
+  const itemCount = computed(() => items.value.length)
 
-  function addMessage(msg: Message) { messages.value.push(msg) }
+  function addItem(item: CartItem) { items.value.push(item) }
 
-  return { messages, isStreaming, messageCount, addMessage }
+  return { items, isCheckingOut, itemCount, addItem }
 })
 ```
 
@@ -249,27 +249,23 @@ When auditing Vue / TypeScript, actively check these (via `core-code-audit`'s va
 
 ## Commit scope suggestions
 
-Typical Vue frontend scopes:
-- `components`, `composables`, `stores`, `views`, `router`, `api`
-- Feature-level: `chat`, `analysis`, `auth`, `settings`
-- Infra: `styles`, `build`, `types`, `tests`
+Typical Vue frontend scopes (pick what fits the project layout -- do not invent):
+- Layer: `components`, `composables`, `stores`, `views`, `router`, `api`
+- Feature-level: use the feature names the project already uses (e.g. `auth`, `settings`, `dashboard`)
+- Infra: `styles`, `build`, `types`, `tests`, `deps`
 
 ## Project structure typical
 
+Two common shapes. Standalone Vue app:
+
 ```
-frontend/
+my-app/
 ├── src/
 │   ├── components/         # shared UI components
 │   ├── composables/        # useX composables
-│   ├── features/           # vertical slices (chat/, analysis/)
-│   │   └── <feature>/
-│   │       ├── components/
-│   │       ├── composables/
-│   │       └── stores/
-│   ├── stores/             # global Pinia stores
+│   ├── stores/             # Pinia stores
 │   ├── views/              # route components
 │   ├── router/
-│   ├── animations/         # shared animation tokens / composables
 │   └── types/
 ├── tests/                  # vitest, *.test.ts
 ├── public/
@@ -278,6 +274,21 @@ frontend/
 ├── vite.config.ts
 └── vitest.config.ts
 ```
+
+Feature-sliced variant (larger apps) -- adds vertical slices:
+
+```
+src/
+├── features/
+│   └── <feature>/
+│       ├── components/
+│       ├── composables/
+│       └── stores/
+├── components/             # shared across features
+└── ...
+```
+
+Monorepo variant -- Vue app lives under `frontend/` and shares a repo with other stacks (e.g. a Python backend under `src/`). Mirror the same internal structure; adjust tests/ path accordingly.
 
 ## Sources
 

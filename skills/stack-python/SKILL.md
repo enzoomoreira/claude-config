@@ -34,7 +34,7 @@ Load me when the scope includes `*.py` files, `pyproject.toml`, or Python packag
 - File layout: tests under `tests/`, files named `test_*.py`, classes named `Test*`, functions named `test_*`.
 - Shared fixtures live in `tests/conftest.py`. Always check it before inventing a fixture.
 - Use `pytest.raises(ExceptionType, match="pattern")` for error assertions.
-- Use `pytest.mark.asyncio` / `pytest-anyio` for async tests if the project has async I/O (which is the norm in this user's projects).
+- Use `pytest.mark.asyncio` / `pytest-anyio` for async tests if the project has async I/O.
 - Use `tmp_path` fixture for filesystem tests. Never hardcode `/tmp/...`.
 
 ### Lint / format / type check
@@ -119,15 +119,14 @@ Type hints do the work of describing *what*. Docstrings exist for *why* and *non
 Format: Google style. Ruff enforces with `convention = "google"`.
 
 ```python
-def find_cnpj(self, identifier: str) -> str:
-    """Find CNPJ_8 from a name or CNPJ string.
+def resolve_user(self, identifier: str) -> User:
+    """Resolve a user from an email, username, or ID.
 
-    Search order: exact match -> contains -> fuzzy.
-    Auto-accepts fuzzy matches with score >= 85.
+    Search order: exact ID -> email -> username (case-insensitive).
 
     Raises:
-        EntityNotFoundError: Identifier not found.
-        AmbiguousIdentifierError: Multiple matches.
+        UserNotFoundError: Identifier does not match any user.
+        AmbiguousIdentifierError: Multiple users match (e.g. duplicate email).
     """
 ```
 
@@ -213,7 +212,7 @@ class Config(BaseModel):
 ## Async conventions
 
 - Prefer `async def` throughout when any I/O is async. Do not mix sync and async freely -- pick one per layer.
-- `asyncio.run(main())` ONCE per entry point. Multiple `asyncio.run` in the same CLI command breaks connection pools (asyncpg binds connections to the event loop that created them).
+- `asyncio.run(main())` ONCE per entry point. Multiple `asyncio.run` calls create distinct event loops; async resources (DB connection pools, HTTP clients, locks) bind to the loop that created them and break when touched from another. This bites hardest with `asyncpg` and similar pool-based drivers.
 - Always `await` async calls -- `ruff` catches bare coroutines, but review with eyes.
 - Cancel-safety: wrap cleanup in `try/finally` or `async with`, not bare `finally` in sync functions.
 
@@ -284,8 +283,8 @@ When auditing Python code, actively check these (via `core-code-audit`'s validat
 
 ### Concurrency / async
 
-- Multiple `asyncio.run()` in one command -> breaks asyncpg connection binding.
-- `AsyncSession` used across requests -> must be session-per-request with commit/rollback.
+- Multiple `asyncio.run()` calls in one entry point -> distinct event loops, resources bound to the first loop break on reuse (especially pool-based drivers like asyncpg).
+- DB sessions shared across requests in a web app -> should be session-per-request with commit/rollback (applies to SQLAlchemy `AsyncSession`, Django ORM in async views, etc.).
 - Un-`await`ed coroutines -> silent no-op.
 - Blocking calls inside async context (`time.sleep`, sync `requests`, CPU-heavy loops) -> block the loop.
 - `asyncio.gather(..., return_exceptions=True)` that silently swallows errors.
@@ -302,7 +301,7 @@ When auditing Python code, actively check these (via `core-code-audit`'s validat
 - `settings.<field>` accessed but not declared in Pydantic `Settings` subclass.
 - User-input paths passed to `Path(...)` without traversal guard.
 
-### SQLAlchemy 2.0 style
+### SQLAlchemy (if the project uses it) -- 2.0 style
 
 - `query()` API (1.x) instead of `select()` (2.0).
 - Sync `Session` in an async service.
@@ -323,32 +322,41 @@ When auditing Python code, actively check these (via `core-code-audit`'s validat
 
 ## Commit scope suggestions
 
-Typical Python project scopes:
-- `core`, `api`, `cli`, `config`, `db`, `models`, `services`, `utils`
-- Stage-specific in pipelines: `extract`, `embed`, `graph`, `ingest`, `sync`
-- Infra: `logging`, `deps`, `build`
+Typical Python project scopes (pick what fits the project layout -- do not invent):
+- Generic: `core`, `api`, `cli`, `config`, `db`, `models`, `services`, `utils`
+- Infra / cross-cutting: `logging`, `deps`, `build`, `ci`
+- Pipelines / data projects: stage names the project already uses (e.g. `ingest`, `transform`, `export`)
 
 ## Project structure typical
 
+Common layout for a Python package (library / CLI / web app):
+
 ```
-projeto/
+project/
 ├── src/
-│   └── nome_pacote/
+│   └── <package>/
 │       ├── __init__.py       # public exports
 │       ├── core/
-│       └── modulos/
+│       └── <modules>/
 ├── tests/                    # pytest, test_*.py
 │   └── conftest.py           # shared fixtures
-├── scripts/                  # one-off automation
+├── scripts/                  # one-off automation, debug repros
 ├── docs/
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── outputs/
-├── temp/                     # gitignored
 ├── pyproject.toml
 └── README.md
 ```
+
+Data / pipeline projects additionally tend to carry:
+
+```
+├── data/
+│   ├── raw/                  # external inputs (gitignored)
+│   ├── processed/            # intermediate artifacts (gitignored)
+│   └── outputs/              # final outputs (gitignored)
+├── temp/                     # scratch (gitignored)
+```
+
+Do not impose these folders on projects that do not need them.
 
 ## Sources
 
