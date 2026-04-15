@@ -1,1 +1,0 @@
-- [First OSS contribution](user_first_oss_contribution.md) — novo em fluxos de PR/review open source
