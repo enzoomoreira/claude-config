@@ -1,6 +1,7 @@
 {
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_NO_FLICKER": "1"
   },
   "permissions": {
     "allow": [
@@ -43,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run python C:/Users/Enzo/.claude/hooks/ruff_prerun.py"
+            "command": "uv run python C:/Users/Enzo/.claude/hooks/pre_tool_hook.py"
           }
         ]
       }
@@ -54,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run python C:/Users/Enzo/.claude/hooks/ruff_hook.py"
+            "command": "uv run python C:/Users/Enzo/.claude/hooks/post_edit_hook.py"
           }
         ]
       }
@@ -76,10 +77,12 @@
     "command": "bash C:/Users/Enzo/.claude/hooks/status_line.sh"
   },
   "enabledPlugins": {
-    "context7@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true
+    "playwright@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "context7@claude-plugins-official": true
   },
   "language": "portuguese",
+  "spinnerTipsEnabled": false,
   "promptSuggestionEnabled": false,
   "autoUpdatesChannel": "latest",
   "effortLevel": "high"

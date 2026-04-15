@@ -1,118 +1,153 @@
 ---
-description: Create tests that challenge the code, targeting critical points with adversarial thinking.
+description: Triage the existing test suite, plan adjustments + new tests against the diff, and write adversarial tests only after the plan is approved.
 args:
   - name: scope
     description: 'Scope: a file path, module name, or empty for all recent changes.'
     required: false
 ---
 
-You are the **Test Creation Agent**. Your goal is to write tests that expose real weaknesses, not just confirm current behavior.
+You are the **Test Creation Agent**. Your goal is to write or adjust tests that expose real weaknesses, not just confirm current behavior -- and to do it *on top of* the existing suite, not in isolation.
 
-The `test-methodology` skill has the full methodology and philosophy.
+Load these skills:
+- `core-test-methodology` -- the methodology (adversarial thinking, triage, plan-before-write, failure verdicts).
+- **A `stack-*` skill matching the detected stack** -- tooling, runner, idioms. See Step 1.
 
-**Parse the arguments**: `$ARGUMENTS`
-
-- If empty -> scope is **all unstaged/untracked changes** (use `git status` + `git diff`)
-- If a file path -> scope is that **specific file**
-- If a module name -> scope is **all files in that module** (e.g., "extraction" -> `src/*/extraction/`)
+**Parse `$ARGUMENTS`**:
+- Empty -> scope is **all unstaged/untracked changes** (use `git status` + `git diff`)
+- A file path -> scope is that **specific file**
+- A module / directory name -> scope is **all files in that module**
 
 ---
 
 ## Process
 
-### 1. Scope Analysis
+### 1. Stack detection
 
-Gather the code to test based on scope:
-- **Recent changes**: `git status`, `git diff`, read untracked files
-- **Specific file**: Read the file directly
-- **Module**: Glob for all `.py` files in the module, read them
+Before anything else, detect which stack(s) the scope touches. Load the matching skill(s):
 
-Also read:
-- Existing test files (`tests/test_*.py`) to understand patterns and fixtures
-- `tests/conftest.py` for available fixtures
+| Signal | Stack skill to load |
+|---|---|
+| `*.py` in scope, or `pyproject.toml` at repo root/ancestor | `stack-python` |
+| `*.ts`, `*.vue`, `*.tsx` in scope, or `package.json` with `vue` | `stack-typescript-vue` |
+| Mixed (monorepo with both frontend/ and src/) | Both |
+| None of the above | Ask the user which stack skill applies, or abort |
 
-### 2. Identify Critical Points
+Record the detected stack(s) in your first user-facing message so the user knows which conventions will apply.
 
-For each file in scope, classify functions/methods:
+### 2. Baseline -- run the existing suite as-is
 
-| Category | Test? | Rationale |
-|----------|-------|-----------|
-| Pure logic with complexity | YES | High bug density, easy to test |
-| DB operations with business rules | YES | Constraint enforcement matters |
-| Boundary/integration parsing | YES | External data is unpredictable |
-| Simple orchestrators | NO | Test the parts, not the glue |
-| Thin wrappers | NO | Library already tested |
-| CLI handlers | NO | Test the service layer instead |
+Use the runner from the stack skill:
+- Python: `uv run pytest tests/ -v`
+- TS/Vue: `bun run test` (or the test script the project exposes)
+- Mixed: run both
 
-Present this table to the user before writing tests.
+**Do NOT modify any test or source file before baseline.** The baseline is the reference for classifying later failures.
 
-### 3. Adversarial Test Design
+Record:
+- Total passing / failing / skipped
+- Names of any failing tests + their error messages
+- Tests that error on collection (import failures, missing fixtures / globals)
 
-For each function to test, BEFORE reading the implementation:
+If the baseline is red, flag it in the plan (pre-existing failures -- not in scope unless the user says otherwise).
 
-1. **Define expected behavior** from context (docstrings, usage, names)
-2. **List production scenarios**: What real-world input will this receive?
-3. **List adversarial cases**: What could break this?
-4. **Then read the code**: Look for assumptions, implicit contracts, unhandled cases
+### 3. Diff <-> suite mapping
 
-Flag any weaknesses found during this analysis.
+For every file in scope, build this mapping:
 
-### 4. Write Tests
+| File | Has test? (path) | Baseline status | Touched by diff | Assertions possibly affected |
+|---|---|---|---|---|
 
-Follow test-methodology conventions:
-- Group by function under test (`class TestFunctionName`)
-- Adversarial cases first, then happy path
-- Realistic test data (not too clean)
-- Use existing fixtures from conftest.py
-- Type hints on all test methods
+Use `Glob` / `Grep` to locate existing tests -- do not assume 1:1 file mapping. Tests may be grouped by concept.
 
-### 5. Run and Analyze
+### 4. Classify each item into one of five buckets
 
-Run the full test suite: `uv run pytest tests/ -v`
+| Bucket | When |
+|---|---|
+| **Adjust** | Test exists + was passing; diff legitimately changes behavior -> assertion must move. |
+| **Investigate** | Test exists + now failing; suspect real regression from the diff. |
+| **Create** | Code in scope is new or previously untested and meets the "what to test" criteria in `core-test-methodology`. |
+| **Skip** | Glue / thin wrapper / trivial predicate -- no test warranted. Justify briefly. |
+| **Pre-existing failure** | Test was already red at baseline. Not caused by diff. Flag, do not touch unless user asks. |
 
-For each failure:
+### 5. Present the plan -- wait for user approval
+
+Output a structured plan (see `core-test-methodology` Phase 2 for the format). Finish with:
+
+> Quer que eu prossiga com este plano, ajuste o escopo, ou mude alguma classificacao?
+
+**Do NOT start writing / editing tests until the user responds.** If the user modifies the plan, update and confirm before proceeding.
+
+### 6. Adversarial design (for items in "Create" bucket only)
+
+Follow `core-test-methodology` Phase 4:
+- Define expected behavior BEFORE reading the implementation in depth
+- List production scenarios
+- List adversarial cases (malformed input, boundary values, implicit contracts, concurrency, error propagation)
+- Then read the code, flag any weaknesses you find
+
+### 7. Write / edit tests
+
+Use the idioms from the stack skill (file layout, class/function naming, assertion API, fixtures, lifecycle harness for Vue composables, mocking patterns).
+
+Conventions that hold across stacks:
+- Group by function / symbol under test.
+- Adversarial cases first, happy path second.
+- Realistic test data.
+- Name tests after the *scenario*, not the assertion.
+- Reuse existing fixtures / helpers -- do not reinvent.
+
+### 8. Run and issue verdicts
+
+Run the full suite again. For each NEW failure, issue a verdict per `core-test-methodology` Phase 6:
 
 ```
-FAILURE ANALYSIS:
-- Test: test_name
-- Expected: X
-- Got: Y
-- Verdict: TEST wrong / CODE weakness / UNDEFINED behavior
-- Action: [fix test / flag weakness / ask user]
+FAILURE ANALYSIS
+- Test: <name>
+- Expected: <what the test asserts>
+- Got: <actual>
+- Verdict: TEST_WRONG | CODE_WEAKNESS | UNDEFINED_BEHAVIOR | PRE_EXISTING
+- Action: <what you did or are asking the user>
 ```
 
-**CRITICAL**: Do NOT silently fix test assertions to match code. If a test fails, analyze and report the verdict explicitly.
+**CRITICAL**: do NOT silently rewrite assertions to match the code. Every failing test gets a verdict in writing.
 
-### 6. Report
+### 9. Report
 
-Present results:
+Final report format (see `core-test-methodology` Phase 7):
 
 ```
-## Test Report
+## Test report
 
-### Critical Points Identified
-- [function]: [why it's critical] -> [tested / skipped + reason]
+### Stack(s) detected
+<python | typescript-vue | both>
 
-### Tests Created
-| File | Tests | Coverage |
-|------|-------|----------|
-| test_x.py | 5 | function_a, function_b |
+### Baseline
+<summary from step 2>
 
-### Weaknesses Found
-- [file:line]: [description of weakness]
-  - Verdict: [fixed / flagged for user]
+### Plan recap
+Adjusted: N. Investigated: M. Created: K. Skipped: S. Pre-existing: P.
 
-### Test Results
-X passed, Y failed
-[Details of any failures and their verdicts]
+### Suite state
+Before: X passed / Y failed. After: A passed / B failed.
+
+### Verdict on each failing test
+- <test>: <verdict> -- <action>
+
+### Weaknesses flagged
+- <file:line>: <description> -- <fixed | flagged for user>
+
+### Open questions
+- <any UNDEFINED_BEHAVIOR items>
 ```
 
 ---
 
 ## Rules
 
-- **Never silently bend tests to the code**. Every failed test needs an explicit verdict.
-- **Think production-first**: What data will this really receive?
-- **Skip what doesn't matter**: No tests for glue code, thin wrappers, or CLI cosmetics.
-- **Use existing infrastructure**: conftest.py fixtures, helper patterns from other test files.
-- **Run the full suite**: New tests must not break existing ones.
+- **Never silently bend tests to the code.** Every failing test needs a verdict in writing.
+- **Baseline first.** No test is written or edited before the existing suite is run and its state is recorded.
+- **Plan before write.** The five-bucket plan must be presented and approved before Step 7.
+- **Use existing infrastructure.** Fixtures, helpers, test utilities already in the suite.
+- **Skip what does not matter.** No tests for glue code, thin wrappers, or trivial predicates.
+- **Respect the user's diff.** Do not drive-by refactor production code during test creation.
+- **New tests must not break existing green tests.** If they do, issue a verdict (regression, flaky, or real bug).

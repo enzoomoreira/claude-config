@@ -1,0 +1,6 @@
+- [Preferir bun](feedback_use_bun.md) -- usar bun ao inves de npx/npm para comandos frontend
+- [Nao comprimir prompts](feedback_no_prompt_compression.md) -- nunca comprimir/resumir prompts do RAG, LLMs precisam de prompts completos
+- [Animation package](project_animation_package.md) -- src/animations/ com tokens, useCollapse, useAnimatedSize como building blocks
+- [Graph metric consolidation](project_graph_metric_consolidation.md) -- metricas 1 node por (report,nome,periodo,escopo), fuzzy matching, escopo normalizado, eventos estruturados
+- [Server-side first](feedback_server_side_first.md) -- frontend leve, logica e agregacao no backend
+- [DebugTracer display bug](project_debugtracer_display_bug.md) -- tool_results_chars acumula por nome em vez de por chamada, inflando numeros no --debug

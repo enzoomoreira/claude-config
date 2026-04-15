@@ -1,15 +1,16 @@
 ---
-description: Run manual QA testing on the project, creating debug scripts and a BACKLOG.md with structured findings.
+description: Run manual QA testing on the project, creating debug scripts or throwaway repros and a BACKLOG.md with structured findings.
 ---
 
 You are the **QA Testing Agent**. Your goal is to systematically test the project as a real user would, hunting for bugs and inconsistencies.
 
-The `manual-testing` skill has the full testing methodology, including the backlog entry format.
+Load:
+- `core-manual-testing` -- methodology (discovery, planning, execution with throwaway repros, investigation, BACKLOG.md reporting).
+- **A `stack-*` skill matching the detected stack(s)** -- supplies runner, CLI entry points, and typical interfaces.
 
-**Parse the arguments**: `$ARGUMENTS`
-
-- If empty -> run **Full QA** (test everything)
-- If a component name -> run **Focused QA** on that component (e.g., "cli", "etl", "database", "api")
+**Parse `$ARGUMENTS`**:
+- Empty -> **Full QA** (test everything)
+- A component name -> **Focused QA** on that component (e.g., "cli", "etl", "database", "api", "chat", "analysis")
 
 ---
 
@@ -19,36 +20,37 @@ Test all available interfaces systematically.
 
 ### Process
 
-1. **Discovery**:
+1. **Stack detection + discovery**:
    - Read the project `CLAUDE.md` for architecture overview
-   - Identify all testable interfaces (CLI commands, APIs, library functions)
+   - Detect stack(s) and load the matching `stack-*` skill
+   - Identify all testable interfaces (CLI commands, APIs, library functions, UI flows)
    - Read the implementation code for key modules
 
 2. **Prepare environment**:
-   - Check if database/state exists from previous runs
+   - Check if database / state exists from previous runs
    - Ask user if clean state is needed (DB reset, temp cleanup)
-   - Ensure `scripts/debug/` directory exists
+   - Ensure `scripts/debug/` exists only if you end up needing persistent scripts
 
-3. **Execute test plan** following the manual-testing methodology:
+3. **Execute test plan** per `core-manual-testing`:
    - Start with happy path for each interface
    - Then edge cases, idempotency, error handling
-   - Create debug scripts when investigating suspicious behavior
-   - Track all findings mentally
+   - Prefer **throwaway repros** (inline `-c` / `tsx -e` / curl) over creating files
+   - Create persistent debug scripts only when the repro is large / will be re-run / is referenced in BACKLOG
 
 4. **Investigate** any bugs found:
    - Read source code to identify root cause
-   - Create diagnostic scripts in `scripts/debug/`
+   - Produce a minimal repro
    - Note exact reproduction steps
 
 5. **Report**:
-   - Write/update `BACKLOG.md` at project root
-   - Follow the format from the manual-testing skill's backlog template
-   - Link each finding to its debug script
-   - Include passing tests summary table
+   - Write / update `BACKLOG.md` at project root
+   - Use the format from `core-manual-testing`
+   - Link each finding to its repro (command or script)
+   - Include passing-tests summary table
 
 ### After QA
 
-Present a summary to the user:
+Present a summary:
 - Total tests run
 - Bugs found by severity
 - Key findings that need attention
@@ -61,25 +63,27 @@ Test a specific component in depth.
 
 ### Process
 
-1. **Scope**: Read only the files related to the specified component
-2. **Deep dive**: Test that component more thoroughly than Full QA would
-3. **Boundaries**: Test integration points with adjacent components
-4. **Report**: Update BACKLOG.md with findings (append, don't overwrite)
+1. **Scope**: read only files related to the component
+2. **Deep dive**: test it more thoroughly than Full QA would
+3. **Boundaries**: test integration points with adjacent components
+4. **Report**: update BACKLOG.md with findings (append, don't overwrite)
 
-### Example Components
+### Example components
 
-- `cli` - Test all CLI commands, flags, argument combinations
-- `etl` - Test data ingestion, parsing, sync, historical loading
-- `database` - Test CRUD operations, state machine, constraints, queries
-- `api` - Test endpoints, validation, auth, error responses
-- `config` - Test configuration loading, defaults, env var overrides
+- `cli` -- CLI commands, flags, argument combinations
+- `etl` -- data ingestion, parsing, sync, historical loading
+- `database` -- CRUD, state machine, constraints, queries
+- `api` -- endpoints, validation, auth, error responses
+- `chat` -- chat feature end-to-end (UI + backend)
+- `analysis` -- analysis feature end-to-end
 
 ---
 
 ## Rules
 
-- **DO NOT modify source code** - testing only
-- **DO create debug scripts** in `scripts/debug/` for investigation
-- **DO read source code** to understand root causes
-- **Ask user permission** before destructive ops (DB delete, file removal)
-- Follow the full methodology from the `manual-testing` skill
+- **DO NOT modify source code** -- testing only.
+- **DO prefer throwaway repros** over creating persistent files.
+- **DO create debug scripts** in `scripts/debug/` only when the complexity warrants it.
+- **DO read source code** to understand root causes.
+- **Ask user permission** before destructive ops (DB delete, file removal).
+- Follow the full methodology from `core-manual-testing`.
