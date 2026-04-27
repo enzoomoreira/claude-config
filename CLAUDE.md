@@ -23,6 +23,10 @@ Ao modificar codigo:
 
 **Regra de ouro**: se nao sera executado apos a mudanca, nao deve existir no commit final. Excecao unica: usuario pedir explicitamente.
 
+### NUNCA subir servidores de desenvolvimento
+
+Nao iniciar servidores locais (dev, serve, watch, preview, etc.) por conta propria -- nem em modo automatico, nem interativo. Se uma tarefa depender de um servidor rodando (para testar UI, validar endpoints, etc.), pare e avise o usuario via conversa: informe qual servidor precisa estar no ar e aguarde confirmacao antes de prosseguir.
+
 ### Documentacao de codigo
 
 Type hints obrigatorios em TODAS as funcoes. Docstrings apenas quando agregam valor real (API publica, comportamento nao-obvio, raises). Detalhes por stack nas skills `stack-*`.
