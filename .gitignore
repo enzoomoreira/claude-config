@@ -1,8 +1,9 @@
 # Ignore everything by default (whitelist approach)
 *
 
-# Keep this file
+# Keep these files
 !.gitignore
+!.gitattributes
 
 # Main config files
 !CLAUDE.md
