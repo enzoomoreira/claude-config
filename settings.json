@@ -87,5 +87,7 @@
   "promptSuggestionEnabled": false,
   "autoUpdatesChannel": "latest",
   "tui": "default",
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
   "model": "sonnet"
 }

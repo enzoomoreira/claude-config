@@ -31,6 +31,13 @@ Nao iniciar servidores locais (dev, serve, watch, preview, etc.) por conta propr
 
 Type hints obrigatorios em TODAS as funcoes. Docstrings apenas quando agregam valor real (API publica, comportamento nao-obvio, raises). Detalhes por stack nas skills `stack-*`.
 
+### NUNCA adicionar codigo especulativo
+
+Nao adicionar workarounds, codigo defensivo ou tratamento de erro para cenarios que nao foram demonstrados:
+1. **Se o bug nao foi reproduzido, nao ha workaround** -- demonstre o problema antes de tratar.
+2. **Nao ampliar escopo sem confirmacao** -- se a tarefa pede A e voce percebe que B pode ser afetado, pergunte antes de tocar B.
+3. **Sem "por via das duvidas"** -- cada linha de codigo precisa de um motivo demonstravel.
+
 ## Skills -- arquitetura tier
 
 As skills em `.claude/skills/` seguem tres camadas:
@@ -65,8 +72,6 @@ Subagents (Task tool) custam transferencia completa de contexto -- re-leitura de
 - Paralelizacao traz ganho real (varias tarefas independentes ao mesmo tempo)
 
 **Na duvida, comece inline.** Se perceber que o escopo e maior do que o contexto quente cobre, delegue naquele momento.
-
-A antiga regra "sempre delegar `/docs sync` via subagent" foi abandonada -- custava mais tokens do que economizava quando a sessao ja tinha os arquivos carregados.
 
 ## Pesquisa externa (Context7, WebSearch)
 
@@ -122,6 +127,24 @@ Quando o usuario invocar `/create-tests`:
 - O comando analisa a suite existente primeiro, classifica em buckets (ajustar / investigar / criar / pular / pre-existing) e pede aprovacao antes de escrever
 - NUNCA iniciar testes formais por conta propria
 
+## Verificacao e Commits
+
+Antes de declarar uma tarefa concluida:
+1. **Verificacao empirica obrigatoria** -- executar o codigo ou rodar os testes; type check e analise estatica sozinhos nao sao suficientes.
+2. **Relatar evidencia concreta** -- mostrar output do teste ou do script de verificacao, nao apenas "deve funcionar".
+
+Para tarefas multi-fase:
+- Commitar ao final de cada fase com mensagem convencional (ver `core-commit-standards`).
+- Cada commit deve ser independentemente revertivel -- uma fase logica, um commit.
+- Nao acumular mudancas de varias fases num commit unico.
+
+## Investigacao e Debug
+
+Scripts de investigacao que fazem requests de rede ou I/O:
+- **Timeout maximo de 10s por operacao** -- nunca deixar o padrao do sistema (pode ser 60s ou infinito).
+- **Limite de iteracoes explicito** -- loops de requests devem ter um teto (ex: `max_requests=20`).
+- **Estimar antes de rodar** -- se o script fara N requests com timeout T, calcular N*T e avisar o usuario se o total ultrapassar 60s.
+
 ## Documentacao de projeto
 
 NAO documente proativamente em toda mudanca. Criterios para acionar `/docs sync`:
@@ -142,12 +165,13 @@ Executar inline vs subagent: ver a secao "Delegacao para subagents" acima. Heuri
 - QA manual -> `/qa` (completo) ou `/qa <componente>` (focado)
 - Criar / ajustar testes -> `/create-tests [scope]`
 - Novo projeto -> `/project-setup` para gerar CLAUDE.md do projeto
+- Pausa / fim de sessao longa -> `/handoff` para snapshot de continuidade
 
 ## Hooks
 
 Hooks globais em `.claude/hooks/`:
-- `post_edit_hook.py` -- dispatcher path-aware pos Edit/Write. `.py` -> `ruff format`; `.ts/.vue/.js` -> enfileirado para lint. Registrado em `settings.json` sob `hooks.PostToolUse`.
-- `pre_tool_hook.py` -- dispatcher pre-Bash. Flush da fila de lint (`ruff check --fix` para `.py`; TS/JS delegado ao `bun run lint` do projeto quando aplicavel). Registrado sob `hooks.PreToolUse`.
+- `post_edit_hook.py` -- dispatcher path-aware pos Edit/Write. `.py` -> `ruff format`; `.go` -> `gofmt`; `.ts/.vue/.js` -> enfileirado para prettier. Registrado em `settings.json` sob `hooks.PostToolUse`.
+- `pre_tool_hook.py` -- dispatcher pre-Bash. Flush da fila: `.py` -> `ruff check --fix`; `.ts/.vue/.js` -> `prettier --write` em batch (lint de TS/JS delegado ao `bun run lint` do projeto). Registrado sob `hooks.PreToolUse`.
 - `status_line.sh` -- status line.
 
-Para adicionar suporte a um novo stack (Go, Rust, etc.), edite os dois hooks para rotear a extensao correspondente para o formatter / linter apropriado.
+Para adicionar suporte a novos stacks (Rust, etc.), edite os dois hooks para rotear a extensao correspondente para o formatter apropriado.

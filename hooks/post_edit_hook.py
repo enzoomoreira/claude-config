@@ -1,8 +1,10 @@
-"""Post-edit dispatcher. Route formatter/linter based on file extension.
+"""Post-edit dispatcher. Route formatter based on file extension.
 
-Triggered on PostToolUse for Edit|Write. Reads the edited file path from the
-tool input JSON on stdin and runs the matching formatter. Lint is deferred to the pre-bash hook (see pre_tool_hook.py) so it runs once
-per command batch instead of once per file.
+Triggered on PostToolUse for Edit|Write. Reads the edited file path from stdin
+(tool input JSON) and runs the matching formatter inline:
+- .py  -> ruff format (instant) + queued for ruff check in pre_tool_hook
+- .go  -> gofmt (instant)
+- .ts/.tsx/.vue/.js/.jsx -> queued for prettier batch in pre_tool_hook
 """
 
 import json
@@ -29,9 +31,10 @@ def queue_for_lint(path: str) -> None:
 if suffix == ".py":
     subprocess.run(["uvx", "ruff", "format", file_path], capture_output=True)
     queue_for_lint(file_path)
+elif suffix == ".go":
+    subprocess.run(["gofmt", "-w", file_path], capture_output=True)
 elif suffix in {".ts", ".tsx", ".vue", ".js", ".jsx"}:
-    # Defer eslint/prettier to pre-bash so it runs once per command batch.
-    # Formatting inline per-file is slow (eslint startup is ~1s per call).
+    # Defer prettier to pre-bash so it runs once per command batch (one startup cost).
     queue_for_lint(file_path)
 else:
     sys.exit(0)
