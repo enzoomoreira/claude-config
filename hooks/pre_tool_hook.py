@@ -1,52 +1,35 @@
-"""Pre-bash dispatcher. Flushes the formatter/linter queue from post_edit_hook.
+"""Pre-bash dispatcher. Flushes the formatter/linter queue, gated to run/test/commit.
 
-Triggered on PreToolUse for Bash. Processes all files queued since the last
-Bash call, paying each tool's startup cost once per batch:
-- .py                          -> uvx ruff check --fix
-- .ts/.tsx/.vue/.js/.jsx       -> bunx prettier --write (batch, one startup)
-
-Eslint is intentionally omitted: flat config resolution is cwd-aware and
-project-specific. The agent runs `bun run lint` manually when needed.
+Triggered on PreToolUse for Bash. Fires on every Bash call, but only actually
+flushes the queue when the command being run looks like a test/run/build/commit
+-- a plain `ls`, `git status`, `cat`, etc. leaves the queue untouched for a
+later matching command (or the Stop hook, as a safety net).
 """
 
-import subprocess
+import json
+import re
 import sys
-from pathlib import Path
 
-sys.stdin.read()  # consume stdin even if we do not use it
+from lint_flush import flush
 
-tracking = Path.home() / ".claude" / "hooks" / ".lint_pending"
-if not tracking.exists():
-    sys.exit(0)
+RUN_PATTERN = re.compile(
+    r"\b("
+    r"git\s+commit"
+    r"|pytest"
+    r"|uv\s+run"
+    r"|npm\s+(run|test)"
+    r"|bun\s+(run|test)"
+    r"|bunx"
+    r"|go\s+(run|test|build)"
+    r")\b"
+)
 
-files = [f for f in tracking.read_text().splitlines() if f.strip()]
-tracking.unlink()
+raw = sys.stdin.read()
+try:
+    data = json.loads(raw) if raw else {}
+except json.JSONDecodeError:
+    data = {}
 
-py_files = [f for f in files if f.endswith(".py") and Path(f).exists()]
-ts_files = [
-    f
-    for f in files
-    if f.endswith((".ts", ".tsx", ".vue", ".js", ".jsx")) and Path(f).exists()
-]
-
-# Python: ruff check --fix per file (fast, no startup cost)
-for file_path in py_files:
-    result = subprocess.run(
-        ["uvx", "ruff", "check", "--fix", file_path],
-        capture_output=True,
-        text=True,
-    )
-    if result.stdout.strip():
-        print(result.stdout.strip())
-
-# TS/Vue/JS: run prettier in batch (one startup cost for all queued files).
-# Lint (eslint) is intentionally skipped here -- flat config resolution is
-# cwd-aware and project-specific; the agent runs `bun run lint` manually.
-if ts_files:
-    result = subprocess.run(
-        ["bunx", "prettier", "--write", *ts_files],
-        capture_output=True,
-        text=True,
-    )
-    if result.stdout.strip():
-        print(result.stdout.strip())
+command = data.get("tool_input", {}).get("command", "")
+if RUN_PATTERN.search(command):
+    flush()

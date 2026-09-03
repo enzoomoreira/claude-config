@@ -36,6 +36,7 @@
       "Bash(del /f *)"
     ]
   },
+  "model": "sonnet",
   "hooks": {
     "PreToolUse": [
       {
@@ -69,8 +70,20 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run python C:/Users/Enzo/.claude/hooks/stop_hook.py"
+          }
+        ]
+      }
     ]
   },
+  "enableWorkflows": true,
   "statusLine": {
     "type": "command",
     "command": "bash C:/Users/Enzo/.claude/hooks/status_line.sh"
@@ -78,16 +91,33 @@
   "enabledPlugins": {
     "playwright@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "eodhd-api@eodhd-claude-skills": true,
     "context7@claude-plugins-official": true
   },
+  "extraKnownMarketplaces": {
+    "eodhd-claude-skills": {
+      "source": {
+        "source": "github",
+        "repo": "EodHistoricalData/eodhd-claude-skills"
+      }
+    }
+  },
+  "outputStyle": "Concise",
   "language": "portuguese",
   "spinnerTipsEnabled": false,
-  "effortLevel": "xhigh",
-  "advisorModel": "opus",
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5": {
+      "effortLevel": "medium"
+    }
+  },
   "promptSuggestionEnabled": false,
   "autoUpdatesChannel": "latest",
   "tui": "default",
+  "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "model": "sonnet"
+  "autoCompactWindow": 256000
 }
