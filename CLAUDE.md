@@ -38,6 +38,12 @@ Nao adicionar workarounds, codigo defensivo ou tratamento de erro para cenarios 
 2. **Nao ampliar escopo sem confirmacao** -- se a tarefa pede A e voce percebe que B pode ser afetado, pergunte antes de tocar B.
 3. **Sem "por via das duvidas"** -- cada linha de codigo precisa de um motivo demonstravel.
 
+## Instrucoes de projeto: AGENTS.md como fonte unica
+
+Para projetos com workflows multi-agente compartilhados com outras ferramentas (ChatGPT/Codex, etc.), manter `AGENTS.md` na raiz do repo como fonte unica de instrucoes de projeto. O `CLAUDE.md` do projeto deve conter apenas a linha `@AGENTS.md` (sintaxe de import nativa do Claude Code) -- nunca duplicar conteudo entre os dois arquivos. Claude Code nao le `AGENTS.md` automaticamente, so `CLAUDE.md`; o import resolve isso sem symlink (que exige Admin/Developer Mode no Windows).
+
+Ao rodar `/project-setup` ou criar CLAUDE.md novo em qualquer projeto, aplicar esse padrao por default, a menos que o usuario indique que o projeto nao usa outras ferramentas de agente.
+
 ## Skills -- arquitetura tier
 
 As skills em `.claude/skills/` seguem tres camadas:
