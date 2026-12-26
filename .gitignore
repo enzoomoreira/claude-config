@@ -1,27 +1,12 @@
-# Ignore everything by default (whitelist approach)
+# Ignora tudo por padrão: esta pasta também guarda sessões e credenciais
 *
 
-# Keep these files
 !.gitignore
 !.gitattributes
-
-# Main config files
 !CLAUDE.md
 !settings.json
-
-# Skills (knowledge base + supporting files)
-!skills/
-!skills/*/
-!skills/**/*.md
-
-# Commands (slash commands)
-!commands/
-!commands/*.md
-
-# Hooks (automation scripts)
 !hooks/
-!hooks/*.py
 !hooks/*.sh
 
-# Never track (even if whitelist changes)
+# Nunca versionar, mesmo que a lista acima mude
 .credentials.json

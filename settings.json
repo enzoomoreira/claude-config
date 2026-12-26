@@ -4,62 +4,23 @@
   },
   "permissions": {
     "allow": [
-      "Bash(git status)",
-      "Bash(git status *)",
-      "Bash(git diff)",
-      "Bash(git diff *)",
-      "Bash(git log *)",
-      "Bash(git branch)",
-      "Bash(git branch *)",
-      "Bash(git show *)",
-      "Bash(git remote -v)",
       "Bash(git fetch *)",
-      "Bash(git stash list)",
       "Bash(uv run *)",
       "Bash(uvx *)",
-      "Bash(uv --version)",
-      "Bash(python --version)",
-      "Bash(* --version)",
-      "Bash(* --help)",
-      "Bash(ls *)",
       "Bash(mkdir *)",
       "Bash(cp *)",
       "Bash(mv *)",
       "Bash(date *)",
-      "Bash(wc *)",
       "WebFetch",
       "WebSearch"
     ],
     "ask": [
-      "Bash(Remove-Item *)",
       "Bash(rm -rf *)",
-      "Bash(del /f *)"
+      "PowerShell(Remove-Item *)"
     ]
   },
   "model": "sonnet",
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uv run python C:/Users/Enzo/.claude/hooks/pre_tool_hook.py"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uv run python C:/Users/Enzo/.claude/hooks/post_edit_hook.py"
-          }
-        ]
-      }
-    ],
     "Notification": [
       {
         "matcher": "*",
@@ -67,17 +28,6 @@
           {
             "type": "command",
             "command": "powershell.exe -NoProfile -Command \"[System.Media.SystemSounds]::Beep.Play()\" 2>/dev/null; exit 0"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "uv run python C:/Users/Enzo/.claude/hooks/stop_hook.py"
           }
         ]
       }
@@ -106,18 +56,18 @@
   "outputStyle": "Concise",
   "language": "portuguese",
   "spinnerTipsEnabled": false,
-  "effortLevel": "medium",
-  "modelSettings": {
-    "claude-opus-5": {
-      "effortLevel": "medium"
-    }
-  },
   "promptSuggestionEnabled": false,
   "autoUpdatesChannel": "latest",
   "tui": "default",
   "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
-  "autoCompactWindow": 256000
+  "autoCompactWindow": 256000,
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  }
 }
