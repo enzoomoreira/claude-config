@@ -21,6 +21,7 @@
 - Antes de concluir: rodar o código ou os testes e mostrar o resultado. Se algo não foi verificado, dizer.
 - Antes de cada commit: passar o formatter e o linter do projeto e atualizar README, docs e CHANGELOG (se houver) que a mudança deixou desatualizados.
 - Commits: Conventional Commits, uma mudança lógica por commit, só com os arquivos dela. Nunca incluir segredos ou `.env`.
+- Branches: nomes curtos que descrevam a mudança, no formato `tipo/assunto` (ex.: `fix/canal-de-avisos`). Se a sessão vier com um nome gerado automaticamente, autorizo criar e enviar uma branch com nome descritivo no lugar dela. Nunca enviar direto para a branch principal.
 - Bug corrigido: se o projeto já tem testes, incluir um que falharia sem a correção.
 - Scripts que acessam a rede: sempre com timeout e limite de tentativas.
 
