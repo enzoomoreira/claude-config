@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 input=$(cat)
-echo "$input" | node -e "
+echo "$input" | bun -e "
 const chunks = [];
 process.stdin.on('data', c => chunks.push(c));
 process.stdin.on('end', () => {
