@@ -16,10 +16,12 @@
     ],
     "ask": [
       "Bash(rm -rf *)",
-      "PowerShell(Remove-Item *)"
+      "PowerShell(Remove-Item *)",
+      "PowerShell(rm *)",
+      "PowerShell(del *)"
     ]
   },
-  "model": "sonnet",
+  "model": "opus[1m]",
   "hooks": {
     "Notification": [
       {
@@ -39,19 +41,8 @@
     "command": "bash C:/Users/Enzo/.claude/hooks/status_line.sh"
   },
   "enabledPlugins": {
-    "playwright@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "eodhd-api@eodhd-claude-skills": true,
-    "context7@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "eodhd-claude-skills": {
-      "source": {
-        "source": "github",
-        "repo": "EodHistoricalData/eodhd-claude-skills"
-      }
-    }
+    "gopls-lsp@claude-plugins-official": true
   },
   "outputStyle": "Concise",
   "language": "portuguese",
@@ -69,5 +60,8 @@
         "instructionFiles": "claude-md-and-agents-md"
       }
     }
+  },
+  "attribution": {
+    "pr": "Generated with [Claude Code](https://claude.com/claude-code)"
   }
 }
