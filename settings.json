@@ -2,6 +2,9 @@
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
+  "attribution": {
+    "pr": "Generated with [Claude Code](https://claude.com/claude-code)"
+  },
   "permissions": {
     "allow": [
       "Bash(git fetch *)",
@@ -45,12 +48,6 @@
   "language": "portuguese",
   "spinnerTipsEnabled": false,
   "promptSuggestionEnabled": false,
-  "autoUpdatesChannel": "latest",
-  "tui": "default",
-  "skipWorkflowUsageWarning": true,
-  "autoCompactEnabled": true,
-  "agentPushNotifEnabled": true,
-  "autoCompactWindow": 256000,
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
       "options": {
@@ -58,7 +55,14 @@
       }
     }
   },
-  "attribution": {
-    "pr": "Generated with [Claude Code](https://claude.com/claude-code)"
+  "autoUpdatesChannel": "latest",
+  "tui": "default",
+  "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": true,
+  "agentPushNotifEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "autoCompactWindow": 400000
+    }
   }
 }
