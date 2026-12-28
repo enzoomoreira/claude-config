@@ -42,16 +42,7 @@
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "eodhd-api@eodhd-claude-skills": true
-  },
-  "extraKnownMarketplaces": {
-    "eodhd-claude-skills": {
-      "source": {
-        "source": "github",
-        "repo": "EodHistoricalData/eodhd-claude-skills"
-      }
-    }
+    "gopls-lsp@claude-plugins-official": true
   },
   "outputStyle": "Concise",
   "language": "portuguese",
