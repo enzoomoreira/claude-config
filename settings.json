@@ -60,9 +60,5 @@
   "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": true,
   "agentPushNotifEnabled": true,
-  "modelSettings": {
-    "claude-opus-5-6": {
-      "autoCompactWindow": 400000
-    }
-  }
+  "autoCompactWindow": 400000
 }
